@@ -42,7 +42,7 @@ export async function createPlayer(interaction: GuildInteraction, voiceChannelId
 	})
 
 	player.setAutoplay(true, interaction.user)
-	await player.setNodeLinkCrossfade({ enabled: true, duration: 2000, mode: "preload", curve: "s-curve" })
+	await player.setNodeLinkCrossfade({ enabled: true, duration: 1000, mode: "preload", curve: "sine" })
 
 	return player
 }
@@ -143,7 +143,7 @@ export async function checkNode(interaction: GuildInteraction) {
 }
 
 export async function prepareCrossfade(player: Player) {
-	const nextTrack = (await player.queue.getSlice(0, 1))[0]
+	const nextTrack = (await player.queue.getTracks())[0]
 	if (nextTrack) await player.preloadNextTrack(nextTrack)
 }
 

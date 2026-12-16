@@ -1,6 +1,6 @@
 import { Choice, StringOption, Subcommand } from "@/builders/commands"
 import { Container, Section, Text, Thumbnail } from "@/builders/components"
-import { LoadTypes, type SearchResult } from "magmastream"
+import { LoadTypes, type SearchResult, TrackUtils } from "magmastream"
 import { formatDuration, plural } from "modules/helpers"
 import { checkNode, createPlayer, inSameVC, prepareCrossfade, thumbnail } from "modules/music"
 import { type AnyTextableGuildChannel, AutocompleteInteraction, CommandInteraction, MessageFlags } from "oceanic.js"
@@ -25,7 +25,6 @@ export async function main(interaction: CommandInteraction<AnyTextableGuildChann
 	if (!await checkNode(interaction)) return
 
 	const player = await createPlayer(interaction, vc)
-
 	const search: SearchResult = await bot.ms.search(song, { requester: interaction.user })
 
 	switch (search.loadType) {
@@ -40,10 +39,15 @@ export async function main(interaction: CommandInteraction<AnyTextableGuildChann
 		}
 
 		case LoadTypes.Track:
+		case LoadTypes.Episode:
 		case LoadTypes.Search: {
 			const track = search.tracks[0]!
-			const trackPosition = await player.queue.size()
-			await player.queue.add(track)
+			let trackPosition = await player.queue.size()
+			if (trackPosition === 1 && (await player.queue.getTracks())[0]?.isAutoplay) {
+				await player.queue.remove(0)
+				trackPosition = 0
+			}
+			await player.queue.add({ ...track, requester: track.requester ?? TrackUtils.toPortableUser(interaction.user) })
 
 			const title = track.uri ? `[${track.title}](${track.uri})` : track.title
 
@@ -65,11 +69,19 @@ export async function main(interaction: CommandInteraction<AnyTextableGuildChann
 			break
 		}
 
+		case LoadTypes.Album:
+		case LoadTypes.Artist:
+		case LoadTypes.Station:
+		case LoadTypes.Podcast:
 		case LoadTypes.Playlist: {
 			const { playlist } = search
 			const { tracks } = playlist
-			const trackPosition = await player.queue.size()
-			await player.queue.add(tracks)
+			let trackPosition = await player.queue.size()
+			if (trackPosition === 1 && (await player.queue.getTracks())[0]?.isAutoplay) {
+				await player.queue.remove(0)
+				trackPosition = 0
+			}
+			await player.queue.add(tracks.map(e => ({ ...e, requester: e.requester ?? TrackUtils.toPortableUser(interaction.user) })))
 
 			await interaction.editOriginal({
 				flags: MessageFlags.IS_COMPONENTS_V2,

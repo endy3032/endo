@@ -1,5 +1,5 @@
 import { Container, Section, Text, Thumbnail } from "@/builders/components"
-import { ManagerEventTypes } from "magmastream"
+import { ManagerEventTypes, type Track } from "magmastream"
 import { hexToDecimal, services } from "modules/colors"
 import { formatDuration } from "modules/helpers"
 import { prepareCrossfade, thumbnail } from "modules/music"
@@ -12,10 +12,8 @@ export const handler: MagmastreamEventHandler<typeof name> = async (player, trac
 	const title = track.uri ? `[${track.title}](${track.uri})` : track.title
 	const requester = track.isAutoplay ? "autoplay from" : "requested by"
 
-	await prepareCrossfade(player)
-
 	if (player.textChannelId) {
-		const message = await bot.rest.channels.createMessage(player.textChannelId, {
+		await bot.rest.channels.createMessage(player.textChannelId, {
 			flags: MessageFlags.IS_COMPONENTS_V2,
 			allowedMentions: { users: false },
 			components: [
@@ -30,6 +28,19 @@ export const handler: MagmastreamEventHandler<typeof name> = async (player, trac
 			],
 		})
 
-		player.setNowPlayingMessage(message)
+		// player.setNowPlayingMessage(message)
 	}
+
+	if (player.isAutoplay && (await player.queue.getTracks()).length === 0) {
+		const current = await player.queue.getCurrent()
+		if (current) {
+			const autoplay = await player.getRecommendedTracks(current)
+			if (autoplay) {
+				const track = autoplay[Math.floor(Math.random() * (autoplay.length - 2) + 2)] as Track
+				await player.queue.add({ ...track, requester: current.requester, isAutoplay: true })
+			}
+		}
+	}
+
+	await prepareCrossfade(player)
 }

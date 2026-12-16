@@ -28,13 +28,14 @@ const buildQueue = async (current: Track | null, player: Player, index = 0) => {
 			Text("### no track currently playing"),
 		]
 
-	const size = await player.queue.size()
+	const queue = await player.queue.filterAsync(e => !e.isAutoplay)
+	const size = queue.length
 	if (index >= size) index = 0
 
 	if (size) {
 		components.push(Separator(true, "large"))
 
-		const tracks = await player.queue.getSlice(index, index + perPage)
+		const tracks = queue.slice(index, index + perPage)
 		components.push(Text(`## Queue: ${index + 1}-${index + tracks.length}/${size}`))
 
 		components.push(...tracks.map((e, i) =>

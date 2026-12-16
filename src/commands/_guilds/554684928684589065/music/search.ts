@@ -1,6 +1,6 @@
 import { StringOption, Subcommand } from "@/builders/commands"
 import { ActionRow, Container, Option, Section, Select, Separator, Text, Thumbnail } from "@/builders/components"
-import { LoadTypes, type Track } from "magmastream"
+import { LoadTypes, type Track, TrackUtils } from "magmastream"
 import { formatDuration, plural } from "modules/helpers"
 import { checkNode, createPlayer, inSameVC, prepareCrossfade, thumbnail } from "modules/music"
 import { assertNonEmpty, isNonEmpty } from "modules/types"
@@ -76,8 +76,7 @@ export async function select(interaction: ComponentInteraction<SelectMenuTypes, 
 	const player = await createPlayer(interaction, vc)
 	await player.connect()
 
-	const trackPosition = await player.queue.size()
-
+	let trackPosition = await player.queue.size()
 	const tracks: Track[] = []
 
 	for await (let query of interaction.data.values.getStrings()) {
@@ -102,8 +101,13 @@ export async function select(interaction: ComponentInteraction<SelectMenuTypes, 
 		const result = await bot.ms.search(query, { requester: interaction.user })
 		if ([LoadTypes.Empty, LoadTypes.Error].includes(result.loadType)) continue
 		tracks.push(result.tracks[0]!)
-		await player.queue.add(result.tracks[0]!)
+		if (trackPosition === 1 && (await player.queue.getTracks())[0]?.isAutoplay) {
+			await player.queue.remove(0)
+			trackPosition = 0
+		}
 	}
+
+	await player.queue.add(tracks.map(e => ({ ...e, requester: e.requester ?? TrackUtils.toPortableUser(interaction.user) })))
 
 	const trackList = tracks.map<SectionComponent>(track => {
 		const title = track.uri ? `[${track.title}](${track.uri})` : track.title
