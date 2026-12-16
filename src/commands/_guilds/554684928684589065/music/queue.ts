@@ -52,12 +52,12 @@ const buildQueue = async (current: Track | null, player: Player, index = 0) => {
 		Container(components),
 		ActionRow([
 			Button(
-				`que ${index - perPage < 0 ? Math.max(0, Math.ceil(size / perPage) - 1) * perPage : index - perPage}`,
+				`que ${index - perPage < 0 ? Math.max(0, Math.ceil(size / perPage) - 1) * perPage : index - perPage} pre`,
 				"prev",
 				"SECONDARY",
 			),
-			Button(`que ${index}`, "refresh", "SECONDARY"),
-			Button(`que ${index + perPage}`, "next", "SECONDARY"),
+			Button(`que ${index} cur`, "refresh", "SECONDARY"),
+			Button(`que ${index + perPage} nex`, "next", "SECONDARY"),
 		]),
 	]
 }

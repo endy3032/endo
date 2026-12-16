@@ -1,7 +1,7 @@
 import type { ManagerEvents, ManagerEventTypes } from "magmastream"
 import type { ApplicationCommandOptionBase, ApplicationCommandOptionsSubCommand, ApplicationCommandOptionsSubCommandGroup,
 	AutocompleteInteraction, Client, ClientEvents, Collection, CommandInteraction, ComponentInteraction, ComponentTypes,
-	CreateApplicationCommandOptions, CreateApplicationCommandOptionsBase, CreateGuildApplicationCommandOptions,
+	CreateApplicationCommandOptions, CreateApplicationCommandOptionsBase, CreateGuildApplicationCommandOptions, ModalSubmitInteraction,
 	SelectMenuTypes } from "oceanic.js"
 
 export type EventHandler<E extends keyof ClientEvents> = (...args: [...ClientEvents[E], bot: Client]) => Promise<void>
@@ -29,7 +29,7 @@ export type BaseCommandFile<T extends BaseCommand = BaseCommand> = {
 	main: (interaction: CommandInteraction) => Promise<void>
 	button?: (interaction: ComponentInteraction<ComponentTypes.BUTTON>) => Promise<void>
 	select?: (interaction: ComponentInteraction<SelectMenuTypes>) => Promise<void>
-	modal?: (interaction: CommandInteraction) => Promise<void>
+	modal?: (interaction: ModalSubmitInteraction) => Promise<void>
 	autocomplete?: (interaction: AutocompleteInteraction) => Promise<void>
 }
 

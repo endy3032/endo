@@ -26,5 +26,5 @@ export async function main(interaction: CommandInteraction<AnyTextableGuildChann
 		await player.connect()
 	}
 
-	await interaction.editOriginal(`i have been summoned to <#${vc}>`)
+	await interaction.editOriginal(`ive been summoned to <#${vc}>`)
 }
