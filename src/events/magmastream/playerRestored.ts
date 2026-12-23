@@ -8,7 +8,7 @@ export const name = ManagerEventTypes.PlayerRestored
 export const handler: MagmastreamEventHandler<typeof name> = async player => {
 	const track = await player.queue.getCurrent()
 
-	magmaLog(
+	await magmaLog(
 		`Restored player for guild ${player.guildId}: ${track?.title ?? "no current track"} at ${
 			formatDuration(player.position, "") || "0:00"
 		}`,

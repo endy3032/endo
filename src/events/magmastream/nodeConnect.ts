@@ -4,4 +4,4 @@ import type { MagmastreamEventHandler } from "modules/types"
 
 export const name = ManagerEventTypes.NodeConnect
 
-export const handler: MagmastreamEventHandler<typeof name> = async node => magmaLog(`Node ${node.options.identifier} connected`)
+export const handler: MagmastreamEventHandler<typeof name> = async node => await magmaLog(`Node ${node.options.identifier} connected`)

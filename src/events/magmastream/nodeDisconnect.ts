@@ -5,4 +5,4 @@ import type { MagmastreamEventHandler } from "modules/types"
 export const name = ManagerEventTypes.NodeDisconnect
 
 export const handler: MagmastreamEventHandler<typeof name> = async (node, reason) =>
-	magmaLog(`Node ${node.options.identifier} disconnected: ${reason.code ?? "ø"} - ${reason.reason ?? "No reason"}`)
+	await magmaLog(`Node ${node.options.identifier} disconnected: ${reason.code ?? "ø"} - ${reason.reason ?? "No reason"}`)

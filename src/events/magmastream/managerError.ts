@@ -4,4 +4,4 @@ import type { MagmastreamEventHandler } from "modules/types"
 
 export const name = ManagerEventTypes.ManagerError
 
-export const handler: MagmastreamEventHandler<typeof name> = async error => magmaLog(error, "ERROR")
+export const handler: MagmastreamEventHandler<typeof name> = async error => await magmaLog(error, "ERROR")

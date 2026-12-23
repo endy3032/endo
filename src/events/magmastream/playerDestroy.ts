@@ -4,4 +4,5 @@ import type { MagmastreamEventHandler } from "modules/types"
 
 export const name = ManagerEventTypes.PlayerDestroy
 
-export const handler: MagmastreamEventHandler<typeof name> = async player => magmaLog(`Player destroyed for guild ${player.guildId}`)
+export const handler: MagmastreamEventHandler<typeof name> = async player =>
+	await magmaLog(`Player destroyed for guild ${player.guildId}`)

@@ -11,5 +11,5 @@ export const handler: MagmastreamEventHandler<typeof name> = async (node, error)
 			error.context ? `\n${error.context}` : ""
 		}`
 	}
-	magmaLog(`Node ${node.options.identifier}: ${errorContent}`, "ERROR")
+	await magmaLog(`Node ${node.options.identifier}: ${errorContent}`, "ERROR")
 }

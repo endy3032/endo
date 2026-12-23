@@ -2,7 +2,7 @@ import { hex } from "ansis"
 import { AutoPlayPlatform, ManagerEventTypes, type NodeOptions, OceanicManager, SearchPlatform, StateStorageType,
 	TrackPartial } from "magmastream"
 import type { MagmastreamEventFile } from "modules/types"
-import { readdir } from "node:fs/promises"
+import { appendFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
 import type { Client } from "oceanic.js"
 
@@ -34,8 +34,9 @@ const label: Record<LogLevel, string> = {
 	DEBUG: "DBG",
 }
 
-export function magmaLog(content: any, level: LogLevel = "INFO") {
+export async function magmaLog(content: any, level: LogLevel = "INFO") {
 	console.log(`${hex("#FF791B")`[Magmastream]`} ${hex(colors[level])`${label[level]}`} | ${content}`)
+	await appendFile(`magmastream.${level.toLowerCase()}.log`, Temporal.Now.plainDateTimeISO().toString() + " | " + content + "\n\n")
 }
 
 export const destroyedNodes: Required<NodeOptions>[] = []
