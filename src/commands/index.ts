@@ -33,7 +33,8 @@ async function crawlCommands(root: string, key?: string) {
 			cmd = command.cmd
 		} // groups and subcommands
 		else if (entry.isDirectory() && existsSync(join(importPath, "index.ts"))) {
-			const command = await import(join(importPath, "index.ts") + `?t=${Date.now()}`) as NestedCommandFile
+			const command = await import(join(importPath, "index.ts")) as NestedCommandFile
+			await command.refresh()
 			command.handlers.forEach((handler, name) => commandHandlers.set(name, handler))
 			cmd = command.cmd
 		} else {

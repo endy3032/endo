@@ -12,7 +12,7 @@ export const handler: EventHandler<typeof name> = async bot => {
 	const gatewayInfo = `(${(await bot.rest.getBotGateway()).sessionStartLimit.remaining} left)`
 	console.log(`[Login] ${identity} ${location} ${gatewayInfo}`)
 
-	if (Bun.argv.includes("deploy")) await deploy(bot)
+	if (Bun.argv.includes("deploy")) await deploy(bot, Bun.argv)
 
 	if (!bot.ms.initiated) {
 		await bot.ms.init({ clientId: bot.user.id })
@@ -40,12 +40,14 @@ export const handler: EventHandler<typeof name> = async bot => {
 
 			switch (command) {
 				case "reload": {
-					await reloadCommands().then(() => console.log("Commands reloaded"))
+					console.log("reloading commands")
+					await reloadCommands()
 					break
 				}
 
 				case "deploy": {
-					await deploy(bot)
+					console.log("redeploying")
+					await deploy(bot, line.split(" "))
 					break
 				}
 			}

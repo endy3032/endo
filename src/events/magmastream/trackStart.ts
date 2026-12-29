@@ -10,7 +10,6 @@ export const name = ManagerEventTypes.TrackStart
 
 export const handler: MagmastreamEventHandler<typeof name> = async (player, track, payload, bot) => {
 	if (track.track !== payload.track.encoded) {
-		console.log(track, payload)
 		track = {
 			...track,
 			...payload.track.info,

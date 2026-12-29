@@ -1,8 +1,10 @@
-import { commands } from "@/commands"
+import { commands, reloadCommands } from "@/commands"
 import { ApplicationCommandOptionTypes, ApplicationCommandTypes, Client } from "oceanic.js"
 
-export async function deploy(bot: Client) {
-	if (Bun.argv.includes("guilds")) {
+export async function deploy(bot: Client, args: string[]) {
+	await reloadCommands()
+
+	if (args.includes("guilds")) {
 		// guild specific commands
 		for await (const [guild, cmds] of commands.guilds.entries()) {
 			const currentCommands = await bot.application.getGuildCommands(guild)
@@ -15,7 +17,7 @@ export async function deploy(bot: Client) {
 	if (!cmds.length) return
 
 	// global commands
-	if (Bun.argv.includes("global")) {
+	if (args.includes("global")) {
 		const currentCommands = await bot.application.getGlobalCommands()
 		cmds.forEach(cmd => cmd.id = currentCommands?.find(e => e.name === cmd.name)?.id)
 		await bot.application.bulkEditGlobalCommands(cmds)
@@ -23,7 +25,7 @@ export async function deploy(bot: Client) {
 
 	// dev server
 	const testGuild = process.env["DISCORD_TEST_GUILD"]
-	if (Bun.argv.includes("test") && testGuild) {
+	if (args.includes("test") && testGuild) {
 		const currentCommands = await bot.application.getGuildCommands(testGuild)
 		cmds.forEach(cmd => {
 			cmd.id = currentCommands?.find(e => e.name === cmd.name)?.id

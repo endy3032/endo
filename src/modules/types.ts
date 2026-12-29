@@ -39,13 +39,18 @@ export type CommandFile = BaseCommandFile<CreateApplicationCommandOptions>
 export type GuildCommandFile = BaseCommandFile<CreateGuildApplicationCommandOptions>
 export type SubcommandFile = BaseCommandFile<ApplicationCommandOptionsSubCommand>
 
-export type NestedCommandFile<
-	T extends CreateApplicationCommandOptions | CreateGuildApplicationCommandOptions = CreateApplicationCommandOptions,
-> = {
+type NestedCommandFileType =
+	| CreateApplicationCommandOptions
+	| CreateGuildApplicationCommandOptions
+	| ApplicationCommandOptionsSubCommandGroup
+
+export type NestedCommandFile<T extends NestedCommandFileType = CreateApplicationCommandOptions> = {
 	cmd: T
 	handlers: Handlers
+	refresh: () => Promise<void>
 }
-export type SubcommandGroupFile = { cmd: ApplicationCommandOptionsSubCommandGroup; handlers: Handlers }
+
+export type SubcommandGroupFile = NestedCommandFile<ApplicationCommandOptionsSubCommandGroup>
 
 export type Key<T, K extends keyof T> = keyof Pick<T, K>
 export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never

@@ -3,7 +3,7 @@ import { type ApplicationCommandOptionsSubCommandGroup, ApplicationCommandOption
 	type CreateChatInputApplicationCommandOptions } from "oceanic.js"
 import { getFiles } from "./getFiles"
 import { permString } from "./permissions"
-import type { Handlers, Key, SubcommandFile, SubcommandGroupFile } from "./types"
+import type { Handlers, Key, NestedCommandFile, SubcommandFile, SubcommandGroupFile } from "./types"
 
 type ExcludedCommandProperties = Key<
 	CreateChatInputApplicationCommandOptions,
@@ -16,7 +16,7 @@ export async function createNestedCommand(
 	description: string,
 	importMeta: ImportMeta,
 	options?: ExtraCommandOptions,
-) {
+): Promise<NestedCommandFile> {
 	const cmd: CreateChatInputApplicationCommandOptions = {
 		name,
 		description,
@@ -24,24 +24,27 @@ export async function createNestedCommand(
 		defaultMemberPermissions: permString("USE_APPLICATION_COMMANDS"),
 		...options,
 	}
-	cmd.options = []
-
-	const { dir } = importMeta
 	const handlers: Handlers = new Collection()
 
-	for await (const file of await getFiles(dir)) {
-		const command = await import(join(dir, file.name)) as SubcommandFile
-		cmd.options.push(command.cmd)
-		handlers.set(`${name}/${command.cmd.name}`, command)
+	const refresh = async () => {
+		cmd.options = []
+		const { dir } = importMeta
+
+		for await (const file of await getFiles(dir)) {
+			const command = await import(join(dir, file.name) + `?t=${Date.now()}`) as SubcommandFile
+			cmd.options.push(command.cmd)
+			handlers.set(`${name}/${command.cmd.name}`, command)
+		}
+
+		for await (const folder of await getFiles(dir, { fileTypes: ["folders"] })) {
+			const command = await import(join(dir, folder.name, "index.ts") + `?t=${Date.now()}`) as SubcommandGroupFile
+			await command.refresh()
+			cmd.options.push(command.cmd)
+			command.handlers.forEach((e, k) => handlers.set(`${name}/${k}`, e))
+		}
 	}
 
-	for await (const folder of await getFiles(dir, { fileTypes: ["folders"] })) {
-		const command = await import(join(dir, folder.name, "index.ts")) as SubcommandGroupFile
-		cmd.options.push(command.cmd)
-		command.handlers.forEach((e, k) => handlers.set(`${name}/${k}`, e))
-	}
-
-	return { cmd, handlers }
+	return { cmd, handlers, refresh }
 }
 
 type ExcludedGroupProperties = Key<
@@ -62,15 +65,17 @@ export async function createGroup(
 		type: ApplicationCommandOptionTypes.SUB_COMMAND_GROUP,
 		...options,
 	}
-	cmd.options = []
-
 	const handlers: Handlers = new Collection()
 
-	for await (const file of await getFiles(importMeta.dir)) {
-		const command = await import(join(importMeta.dir, file.name)) as SubcommandFile
-		cmd.options.push(command.cmd)
-		handlers.set(`${name}/${command.cmd.name}`, command)
+	const refresh = async () => {
+		cmd.options = []
+
+		for await (const file of await getFiles(importMeta.dir)) {
+			const command = await import(join(importMeta.dir, file.name) + `?t=${Date.now()}`) as SubcommandFile
+			cmd.options.push(command.cmd)
+			handlers.set(`${name}/${command.cmd.name}`, command)
+		}
 	}
 
-	return { cmd, handlers }
+	return { cmd, handlers, refresh }
 }
