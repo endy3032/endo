@@ -10,3 +10,8 @@ export function formatDuration(ms: number, prefix = " - ") {
 export const plural = (count: number) => count > 1 ? "s" : ""
 
 export const trim = (text: string, length = Infinity) => text.length > length ? text.slice(0, length - 1) + "…" : text
+
+export function randRange(lower: number, upper = 0) {
+	if (lower > upper) [upper, lower] = [lower, upper]
+	return Math.floor(Math.random() * (upper - lower + 1)) + lower
+}

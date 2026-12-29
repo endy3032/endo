@@ -1,6 +1,7 @@
 import { destroyedNodes } from "@/magmastream"
-import { Player, type PortableUser, type Track } from "magmastream"
-import type { AnyTextableGuildChannel, CommandInteraction, ComponentInteraction, ComponentTypes, SelectMenuTypes } from "oceanic.js"
+import { Player, type PortableUser, type Track, type TrackDataInfo } from "magmastream"
+import { type AnyTextableGuildChannel, ChannelTypes, type CommandInteraction, type ComponentInteraction, type ComponentTypes, Message,
+	type SelectMenuTypes, TextChannel } from "oceanic.js"
 
 type GuildCommandInteraction = CommandInteraction<AnyTextableGuildChannel>
 type GuildComponentInteraction = ComponentInteraction<ComponentTypes.BUTTON | SelectMenuTypes, AnyTextableGuildChannel>
@@ -29,20 +30,27 @@ export async function inSameVC(interaction: GuildInteraction) {
 	return false
 }
 
-export async function createPlayer(interaction: GuildInteraction, voiceChannelId: string) {
+export async function createPlayer(interaction: GuildInteraction, voiceChannelId: string, message?: Message<TextChannel>) {
 	const existingPlayer = interaction.client.ms.getPlayer(interaction.guildID)
 	if (existingPlayer) return existingPlayer
 
+	let textChannelId = interaction.channelID
+	if (interaction.channel.type === ChannelTypes.GUILD_TEXT) {
+		message = message ?? await interaction.channel.createMessage(`new player created for <#${voiceChannelId}>`)
+		const thread = await message.startThread({ name: `musik ${Temporal.Now.plainDateISO().toString()}` })
+		textChannelId = thread.id
+	}
+
 	const player = interaction.client.ms.create({
 		guildId: interaction.guildID,
-		textChannelId: interaction.channelID,
+		textChannelId,
 		voiceChannelId,
 		selfDeafen: true,
 		volume: 5,
 	})
 
 	player.setAutoplay(true, interaction.user)
-	await player.setNodeLinkCrossfade({ enabled: true, duration: 1000, mode: "preload", curve: "sine" })
+	// await player.setNodeLinkCrossfade({ enabled: true, duration: 1000, mode: "preload", curve: "logarithmic" })
 
 	return player
 }
@@ -147,7 +155,8 @@ export async function prepareCrossfade(player: Player) {
 	if (nextTrack) await player.preloadNextTrack(nextTrack)
 }
 
-export const thumbnail = (track: Track) => track.artworkUrl ?? "https://upload.wikimedia.org/wikipedia/commons/c/ca/1x1.png"
+export const thumbnail = (track: Track | TrackDataInfo) =>
+	track.artworkUrl ?? "https://upload.wikimedia.org/wikipedia/commons/c/ca/1x1.png"
 
 export const requester = (requester: PortableUser | null) =>
 	requester
