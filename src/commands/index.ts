@@ -28,12 +28,12 @@ async function crawlCommands(root: string, key?: string) {
 
 		// standalone commands
 		if (entry.isFile()) {
-			const command = await import(importPath) as CommandFile
+			const command = await import(importPath + `?t=${Date.now()}`) as CommandFile
 			commandHandlers.set(command.cmd.name, command)
 			cmd = command.cmd
 		} // groups and subcommands
 		else if (entry.isDirectory() && existsSync(join(importPath, "index.ts"))) {
-			const command = await import(join(importPath, "index.ts")) as NestedCommandFile
+			const command = await import(join(importPath, "index.ts") + `?t=${Date.now()}`) as NestedCommandFile
 			command.handlers.forEach((handler, name) => commandHandlers.set(name, handler))
 			cmd = command.cmd
 		} else {
@@ -48,11 +48,18 @@ async function crawlCommands(root: string, key?: string) {
 	}
 }
 
-await crawlCommands("commands")
+export async function reloadCommands() {
+	commands.global.length = 0
+	commands.guilds.clear()
 
-for await (const { name: guild } of await getFiles("commands/_guilds", { fileTypes: ["folders"] })) {
-	await crawlCommands(`commands/_guilds/${guild}`, guild)
+	await crawlCommands("commands")
+
+	for await (const { name: guild } of await getFiles("commands/_guilds", { fileTypes: ["folders"] })) {
+		await crawlCommands(`commands/_guilds/${guild}`, guild)
+	}
 }
+
+await reloadCommands()
 
 export async function handleInteraction(interaction: Interaction) {
 	if (interaction.isCommandInteraction()) {

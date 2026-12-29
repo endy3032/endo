@@ -1,6 +1,8 @@
 import { deploy } from "modules/deploy"
 import type { EventHandler } from "modules/types"
+import readline from "node:readline"
 import type { ClientEvents } from "oceanic.js"
+import { reloadCommands } from "../commands"
 
 export const name: keyof ClientEvents = "ready"
 
@@ -16,4 +18,48 @@ export const handler: EventHandler<typeof name> = async bot => {
 		await bot.ms.init({ clientId: bot.user.id })
 		console.log("Magmastream Manager initialized")
 	}
+
+	// dev cli
+	const commands = ["reload", "deploy"]
+
+	const rl = readline.createInterface({
+		prompt: "",
+		input: process.stdin,
+		output: process.stdout,
+		completer(line: string) {
+			const hits = commands.filter(command => command.startsWith(line))
+			return [hits.length ? hits : commands, line]
+		},
+	})
+
+	rl.prompt()
+
+	rl.on("line", async line => {
+		try {
+			const [command] = line.trim().split(/\s+/)
+
+			switch (command) {
+				case "reload": {
+					await reloadCommands().then(() => console.log("Commands reloaded"))
+					break
+				}
+
+				case "deploy": {
+					await deploy(bot)
+					break
+				}
+			}
+		} catch (error) {
+			console.error(error)
+		}
+
+		rl.prompt()
+	})
+
+	rl.on("SIGINT", async () => {
+		console.log("Bot shutting down")
+		rl.close()
+		await bot.ms.handleShutdown()
+		process.exit(0)
+	})
 }
