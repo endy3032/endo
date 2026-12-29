@@ -8,8 +8,8 @@
 		"start": "bun src/index.ts"
 	},
 	"dependencies": {
-		"ansis": "^4.5.0",
-		"magmastream": "^3.0.0",
+		"ansis": "^4.6.2",
+		"magmastream": "^3.0.1",
 		"oceanic.js": "^1.16.0"
 	},
 	"devDependencies": {
