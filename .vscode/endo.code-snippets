@@ -4,8 +4,8 @@
 		"prefix": "msev",
 		"body": [
 			"import { magmaLog } from \"@/magmastream\"",
-			"import type { MagmastreamEventHandler } from \"@/types\"",
 			"import { ManagerEventTypes } from \"magmastream\"",
+			"import type { MagmastreamEventHandler } from \"modules/types\"",
 			"",
 			"export const name = ManagerEventTypes.$1",
 			"",
