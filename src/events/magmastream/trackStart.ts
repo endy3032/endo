@@ -2,7 +2,7 @@ import { Container, Section, Text, Thumbnail } from "@/builders/components"
 import { ManagerEventTypes, type Track } from "magmastream"
 import { hexToDecimal, services } from "modules/colors"
 import { formatDuration, randRange } from "modules/helpers"
-import { prepareCrossfade, thumbnail } from "modules/music"
+import { prepareCrossfade, requester, thumbnail } from "modules/music"
 import type { MagmastreamEventHandler } from "modules/types"
 import { MessageFlags } from "oceanic.js"
 
@@ -19,7 +19,7 @@ export const handler: MagmastreamEventHandler<typeof name> = async (player, trac
 	}
 
 	const title = track.uri ? `[${track.title}](${track.uri})` : track.title
-	const requester = track.isAutoplay ? "autoplay from" : "requested by"
+	const type = track.isAutoplay ? "autoplay from" : "requested by"
 
 	if (player.textChannelId) {
 		await bot.rest.channels.createMessage(player.textChannelId, {
@@ -30,7 +30,7 @@ export const handler: MagmastreamEventHandler<typeof name> = async (player, trac
 				Container([Section(
 					[
 						Text(`### ${title}\n**${track.author}**${formatDuration(track.duration)}\n`),
-						Text(`-# ${requester} <@${track.requester?.id}>`),
+						Text(`-# ${type} ${requester(track.requester)}`),
 					],
 					Thumbnail(thumbnail(track)),
 				)], { accentColor: hexToDecimal(services[track.sourceName]) }),

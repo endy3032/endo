@@ -1,7 +1,7 @@
 import { Subcommand } from "@/builders/commands"
 import { Container, Section, Text, Thumbnail } from "@/builders/components"
 import { formatDuration } from "modules/helpers"
-import { isPlaying, thumbnail } from "modules/music"
+import { isPlaying, requester, thumbnail } from "modules/music"
 import { type AnyTextableGuildChannel, CommandInteraction, MessageFlags } from "oceanic.js"
 
 export const cmd = Subcommand("now_playing", "Show the currently playing track")
@@ -25,7 +25,7 @@ export async function main(interaction: CommandInteraction<AnyTextableGuildChann
 			progBar(player.position, track.duration, length)
 		}\`\`\``
 		: ""
-	const requester = track.isAutoplay ? "autoplay from" : "requested by"
+	const type = track.isAutoplay ? "autoplay from" : "requested by"
 
 	await interaction.reply({
 		flags: MessageFlags.IS_COMPONENTS_V2,
@@ -35,7 +35,7 @@ export async function main(interaction: CommandInteraction<AnyTextableGuildChann
 				Section(
 					[
 						Text(`### ${title}\n**${track.author}**`),
-						Text(`-# ${requester} <@${track.requester?.id}>`),
+						Text(`-# ${type} ${requester(track.requester)}`),
 					],
 					Thumbnail(thumbnail(track)),
 				),
