@@ -1,5 +1,5 @@
 import { destroyedNodes } from "@/magmastream"
-import { Player, type PortableUser, type Track, type TrackDataInfo } from "magmastream"
+import { Player, type PortableUser, StateTypes, type Track, type TrackDataInfo } from "magmastream"
 import { type AnyTextableGuildChannel, ChannelTypes, type CommandInteraction, type ComponentInteraction, type ComponentTypes, Message,
 	type SelectMenuTypes, TextChannel } from "oceanic.js"
 
@@ -22,9 +22,7 @@ export async function inSameVC(interaction: GuildInteraction) {
 	if (!vc) return false
 
 	const player = ms.getPlayer(interaction.guildID)
-	if (!player) return vc
-
-	if (vc === player.voiceChannelId) return vc
+	if (!player || vc === player.voiceChannelId) return vc
 
 	await interaction.replyOrEdit("ur not in my vc lil bro")
 	return false
