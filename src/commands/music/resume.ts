@@ -7,11 +7,11 @@ export const cmd = Subcommand("resume", "Resume musik")
 export async function main(interaction: CommandInteraction<AnyTextableGuildChannel>) {
 	await interaction.defer()
 
-	const player = await isPlaying(interaction)
-	if (!player || !await inSameVC(interaction)) return
+	const res = await isPlaying(interaction)
+	if (!res || !await inSameVC(interaction)) return
 
-	if (!player.player.paused) return await interaction.editOriginal("already playing", { flags: MessageFlags.EPHEMERAL })
+	if (!res.player.paused) return await interaction.editOriginal("already playing", { flags: MessageFlags.EPHEMERAL })
 
-	await player.player.pause(false)
+	await res.player.pause(false)
 	await interaction.editOriginal("resuming")
 }
